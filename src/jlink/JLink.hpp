@@ -37,6 +37,14 @@ struct JLink {
 public:
     using Status = RTTStatus;
 
+    /// Whether this program has a J-Link library to call. Without one (CMakeLists.txt: SEGGER's was not found) every
+    /// connection throws, and says why (JLinkAbsent.cpp).
+#ifdef JLINK_LIBRARY_ABSENT
+    static constexpr bool builtIn = false;
+#else
+    static constexpr bool builtIn = true;
+#endif
+
     JLink(JLink const&)            = delete;
     JLink& operator=(JLink const&) = delete;
     JLink(JLink&&)                 = delete;
@@ -291,6 +299,9 @@ public:
         std::string   nickName{};
         bool          onUsb{};
     };
+
+    /// How the printer's messages name this transport ("start J-Link", "stopped J-Link", "found 2 J-Links").
+    static constexpr std::string_view toolName{"J-Link"};
 
     // Every J-Link on USB and on the network. The network part is a UDP discovery and
     // takes a moment.

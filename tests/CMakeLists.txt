@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.28)
 project(jlink_tests CXX)
 
-# jlink's host test against the in-process fake DLL: `cmake -S tests -B build -G Ninja && cmake --build build && ctest
-# --test-dir build`. cmake_helpers comes by FetchContent (FETCHCONTENT_SOURCE_DIR_CMAKE_HELPERS points it at a local
-# checkout).
+# jlink's host tests, against the in-process fake DLL and without any library: `cmake -S tests -B build -G Ninja &&
+# cmake --build build && ctest --test-dir build`. cmake_helpers comes by FetchContent
+# (FETCHCONTENT_SOURCE_DIR_CMAKE_HELPERS points it at a local checkout).
 include(FetchContent)
 
 FetchContent_Declare(
@@ -35,3 +35,26 @@ add_test(
     COMMAND jlink_tests
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 set_tests_properties(jlink_tests PROPERTIES TIMEOUT 60)
+
+# a machine without SEGGER's library: the stand-in ../CMakeLists.txt takes then, with this tree's warnings and
+# sanitizers
+add_executable(jlink_absent_tests jlink_absent_tests.cpp ../src/jlink/JLinkAbsent.cpp)
+target_include_directories(jlink_absent_tests PRIVATE ../src)
+target_compile_definitions(jlink_absent_tests PRIVATE JLINK_LIBRARY_ABSENT)
+target_compile_features(jlink_absent_tests PRIVATE cxx_std_26)
+target_add_default_build_options(jlink_absent_tests PRIVATE)
+add_test(NAME jlink_absent_tests COMMAND jlink_absent_tests)
+set_tests_properties(jlink_absent_tests PROPERTIES TIMEOUT 60)
+
+# and that ../CMakeLists.txt takes it: configured where find_library() sees an empty folder for a root, whatever this
+# machine has
+set(empty_root ${CMAKE_CURRENT_BINARY_DIR}/empty_root)
+file(MAKE_DIRECTORY ${empty_root})
+add_test(
+    NAME jlink_library_not_found
+    COMMAND
+        ${CMAKE_CTEST_COMMAND} --build-and-test ${CMAKE_CURRENT_SOURCE_DIR}/library_absent
+        ${CMAKE_CURRENT_BINARY_DIR}/library_absent --build-generator ${CMAKE_GENERATOR} --build-makeprogram
+        ${CMAKE_MAKE_PROGRAM} --build-options -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}
+        -DCMAKE_FIND_ROOT_PATH=${empty_root} -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY --test-command jlink_absent_tests)
+set_tests_properties(jlink_library_not_found PROPERTIES TIMEOUT 300)

@@ -11,9 +11,10 @@ on:
 
 jobs:
     # JLink.hpp against the in-process fake DLL (tests/): command parsing, pre-reset writes, the RAM image start, the
-    # end of a session. No probe and no SEGGER library needed. ship: cmake_helpers' Release as a host tool ships (NDEBUG,
-    # LTO, a gcc LTO link failing on the optimizer's late warnings). Every other entry is Release with its asserts and
-    # without LTO: faster, and gcc's warnings come at compile time.
+    # end of a session; and configured as a machine without SEGGER's library is. No probe and no SEGGER library needed.
+    # ship: cmake_helpers' Release as a host tool ships (NDEBUG, LTO, a gcc LTO link failing on the optimizer's late
+    # warnings). Every other entry is Release with its asserts and without LTO: faster, and gcc's warnings come at
+    # compile time.
     build-and-test:
         runs-on: ubuntu-latest
         container:
