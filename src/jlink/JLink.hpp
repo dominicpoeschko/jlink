@@ -220,9 +220,15 @@ private:
         errorMsgFunction
           = std::function<void(std::string_view)>{std::forward<ErrorF>(errorFunction)};
         getJLinkInstance() = this;
-        std::invoke(std::forward<SelectF>(selectFunction));
-        connect(device, speed, scriptFile);
-        checkError();
+        try {
+            std::invoke(std::forward<SelectF>(selectFunction));
+            connect(device, speed, scriptFile);
+            checkError();
+        } catch(...) {
+            // no destructor runs: the DLL's log handler must not find this object behind it
+            getJLinkInstance() = nullptr;
+            throw;
+        }
     }
 
 public:
