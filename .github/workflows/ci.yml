@@ -41,7 +41,7 @@ jobs:
               run: >
                 cmake -S tests -B build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
                 -DUSE_FORCE_FETCH=ON
-                -DUSE_WARNINGS_AS_ERRORS=ON
+                -DUSE_WARNINGS_AS_ERRORS=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
                 -DCMAKE_BUILD_TYPE=Release
                 -DUSE_NATIVE_FLAG=OFF
                 ${{ !matrix.compiler.ship && '-DUSE_NDEBUG=OFF -DUSE_LTO=OFF -DCMAKE_CXX_FLAGS_RELEASE=-O3' || '' }}
